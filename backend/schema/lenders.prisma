@@ -1,0 +1,44 @@
+model Lender {
+    id                      String            @id @default(uuid())
+    lenderId                String            @unique @map("lender_id")
+    companyName             String            @map("company_name")
+    contactPerson           String            @map("contact_person")
+    phone                   String
+    email                   String            @unique
+    reportEmail1            String            @map("report_email_1")
+    reportEmail2            String?           @map("report_email_2")
+    loanApprovalTime        String            @map("loan_approval_time")
+    minQualifyingPercentage Float             @default(20) @map("min_qualfying_percentage")
+    status                  AccountStatusEnum
+
+    regionId String? @map("region_id")
+    region   Region? @relation(fields: [regionId], references: [id], onDelete: SetNull)
+
+    interestRate Float @default(0) @map("interest_rate")
+
+    districtId String?   @map("district_id")
+    district   District? @relation(fields: [districtId], references: [id], onDelete: SetNull)
+
+    financedCategories LenderCategory[]
+    loans              Loan[]
+
+    createdAt DateTime  @default(now()) @map("created_at")
+    updatedAt DateTime  @updatedAt @map("updated_at")
+    deletedAt DateTime? @map("deleted_at")
+
+    @@map("lenders")
+}
+
+model LenderCategory {
+    lenderId   String          @map("lender_id")
+    lender     Lender          @relation(fields: [lenderId], references: [id], onDelete: Cascade)
+    categoryId String          @map("category_id")
+    category   ProductCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+    createdAt DateTime  @default(now()) @map("created_at")
+    updatedAt DateTime  @updatedAt @map("updated_at")
+    deletedAt DateTime? @map("deleted_at")
+
+    @@id([lenderId, categoryId])
+    @@map("lender_categories")
+}

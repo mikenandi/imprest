@@ -1,0 +1,147 @@
+model Transaction {
+    id         String  @id @default(uuid())
+    customerId String  @map("customer_id")
+    customer   User    @relation(fields: [customerId], references: [id])
+    reference  String? @map("reference")
+
+    orderId       String?               @map("order_id")
+    order         Order?                @relation(fields: [orderId], references: [id])
+    loanId        String?               @map("loan_id")
+    loan          Loan?                 @relation(fields: [loanId], references: [id])
+    amount        Int
+    paymentMethod PaymentMethodEnum     @map("payment_method")
+    type          TransactionTypeEnum
+    status        TransactionStatusEnum
+    date          DateTime
+
+    // ============ MOBILE MONEY DETAILS ============
+    mnoProvider      MnoProviderEnum? @map("mno_provider") // Airtel, Tigo, Vodacom, Halotel
+    mnoTransactionId String?          @map("mno_transaction_id") // MNO transaction ID (airtel_money_id)
+    msisdn           String? // Customer phone number without country code
+
+    // ============ BANK PAYMENT DETAILS ============
+    bankProvider      BankProviderEnum? @map("bank_provider") // CRDB, NMB, NBC, etc.
+    bankAccountNumber String?           @map("bank_account_number") // Masked or full account number
+    bankReference     String?           @map("bank_reference") // Bank reference/transaction ID
+    bankBranchCode    String?           @map("bank_branch_code") // Bank branch identifier
+    bankSwiftCode     String?           @map("bank_swift_code") // For international transfers
+    bankPaymentDate   DateTime?         @map("bank_payment_date") // When bank processed payment
+    bankReceiptUrl    String?           @map("bank_receipt_url") // URL to bank receipt/proof
+
+    // ============ COMMON PAYMENT DETAILS ============
+    paymentChannel    String? @map("payment_channel") // USSD, Mobile App, Online Banking, Branch
+    paymentGateway    String? @map("payment_gateway") // Gateway used (if any)
+    paymentInstrument String? @map("payment_instrument") // Card last 4, wallet ID, etc.
+
+    // ============ REFUND DETAILS ============
+    refundId               String?           @unique @map("refund_id")
+    refundStatus           RefundStatusEnum? @map("refund_status")
+    refundAmount           Int?              @map("refund_amount")
+    refundDate             DateTime?         @map("refund_date")
+    refundMnoTransactionId String?           @map("refund_mno_transaction_id")
+    refundBankReference    String?           @map("refund_bank_reference") // Bank refund reference
+    refundReason           String?           @map("refund_reason")
+    refundProcessedBy      String?           @map("refund_processed_by") // User/admin who processed refund
+
+    // ============ PARENT-CHILD RELATIONSHIP ============
+    parentTransactionId String?       @map("parent_transaction_id")
+    parentTransaction   Transaction?  @relation("RefundRelation", fields: [parentTransactionId], references: [id])
+    refundTransactions  Transaction[] @relation("RefundRelation")
+
+    // ============ ADDITIONAL METADATA ============
+    metadata         Json? // Store provider-specific data
+    successMessage   String? @map("success_message")
+    errorMessage     String? @map("error_message") // Error messages
+    reconciliationId String? @unique @map("reconciliation_id") // For bank reconciliation
+
+    // ============ TIMESTAMPS ============
+    createdAt     DateTime       @default(now()) @map("created_at")
+    updatedAt     DateTime       @updatedAt @map("updated_at")
+    deletedAt     DateTime?      @map("deleted_at")
+    notifications Notification[]
+
+    // ============ INDEXES ============
+    @@index([customerId])
+    @@index([orderId])
+    @@index([status])
+    @@index([mnoTransactionId])
+    @@index([bankReference])
+    @@index([refundStatus])
+    @@index([parentTransactionId])
+    @@index([paymentMethod])
+    @@index([date])
+    @@index([reconciliationId])
+    @@map("transactions")
+}
+
+enum PaymentMethodEnum {
+    mobile_money
+    bank_transfer
+    cash
+    card
+}
+
+enum TransactionTypeEnum {
+    deposit
+    installment
+    full_payment
+    refund
+}
+
+enum TransactionStatusEnum {
+    successful
+    processing
+    failed
+    pending
+    refunded
+    partially_refunded
+    awaiting_verification
+    cancelled
+}
+
+enum MnoProviderEnum {
+    airtel
+    vodacom
+    tigo
+    halotel
+    tanzania_telecom
+    zantel
+}
+
+enum BankProviderEnum {
+    crdb // CRDB Bank
+    nmb // NMB Bank
+    nbc // NBC Bank
+    absa // Absa Bank
+    stanbic // Stanbic Bank
+    standard_chartered
+    dtb // Diamond Trust Bank
+    azania
+    mb // Mkombozi Bank
+    tpb // Tanzania Postal Bank
+    ucb // United Bank for Africa
+    exim
+    bank_of_africa
+    barclays
+    citibank
+    ecobank
+    equity
+    guaranty_trust_bank
+    icb
+    kilimanjaro_cooperative_bank
+    myb
+    mwanga_community_bank
+    nim
+    tiba
+    yetu_microfinance
+    other
+}
+
+enum RefundStatusEnum {
+    pending
+    processing
+    successful
+    failed
+    partially_completed
+    cancelled
+}

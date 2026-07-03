@@ -1,0 +1,34 @@
+model Region {
+    id        String     @id @default(cuid())
+    name      String     @unique
+    code      String?    @unique
+    districts District[]
+
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    users   User[]
+    vendors Vendor[]
+    lenders Lender[]
+
+    @@map("regions")
+}
+
+model District {
+    id   String  @id @default(cuid())
+    name String
+    code String?
+
+    regionId String @map("region_id")
+    region   Region @relation(fields: [regionId], references: [id], onDelete: Cascade)
+
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    users   User[]
+    vendors Vendor[]
+    lenders Lender[]
+
+    @@unique([name, regionId])
+    @@map("districts")
+}

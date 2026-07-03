@@ -1,0 +1,99 @@
+model User {
+    id        String    @id @default(uuid())
+    createdAt DateTime  @default(now()) @map("created_at")
+    updatedAt DateTime  @updatedAt @map("updated_at")
+    deletedAt DateTime? @map("deleted_at")
+
+    fullName        String            @map("full_name")
+    dateOfBirth     DateTime?         @map("date_of_birth")
+    gender          GenderEnum?
+    countryCode     String            @default("255") @map("country_code")
+    phone           String            @unique
+    email           String?           @unique
+    status          AccountStatusEnum @default(active)
+    emailVerifiedAt DateTime?         @map("email_verified_at")
+    passwordHash    String?           @map("password_hash")
+
+    regionId String? @map("region_id")
+    region   Region? @relation(fields: [regionId], references: [id], onDelete: SetNull)
+
+    districtId String?   @map("district_id")
+    district   District? @relation(fields: [districtId], references: [id], onDelete: SetNull)
+
+    roleId String @map("role_id")
+    role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+    orders             Order[]
+    loans              Loan[]
+    transactions       Transaction[]
+    notificationTokens NotificationToken[]
+    otpLogins          OtpLogin[]
+    loginActivities    LoginActivity[]
+    products           Product[]
+    notifications      Notification[]
+
+    @@index([email], name: "idx_user_email")
+    @@index([phone], name: "idx_user_phone")
+    @@map("users")
+}
+
+model Role {
+    id        String   @id @default(uuid())
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    name        String  @unique
+    description String?
+    isSystem    Boolean @default(false) @map("is_system")
+    priority    Int     @default(0)
+
+    users User[]
+
+    @@index([priority])
+    @@map("roles")
+}
+
+model LoginActivity {
+    id        String   @id @default(uuid())
+    createdAt DateTime @default(now()) @map("created_at")
+
+    userId    String? @map("user_id")
+    ipAddress String  @map("ip_address")
+    userAgent String  @map("user_agent")
+
+    // message String
+
+    status LoginStatusEnum
+
+    user User? @relation(fields: [userId], references: [id])
+
+    @@map("login_activities")
+}
+
+model OtpLogin {
+    id        String   @id @default(cuid())
+    createdAt DateTime @default(now()) @map("created_at")
+
+    userId String @unique
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    otpHash      String?   @map("otp_hash")
+    otpExpiresAt DateTime? @map("otp_expires_at")
+
+    @@map("otp_logins")
+}
+
+enum AccountStatusEnum {
+    active
+    inactive
+}
+
+enum LoginStatusEnum {
+    success
+    failure
+}
+
+enum GenderEnum {
+    male
+    female
+}

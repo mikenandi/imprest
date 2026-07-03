@@ -1,0 +1,51 @@
+model Order {
+    id             String             @id @default(uuid())
+    ref            String             @unique @map("ref")
+    customerId     String             @map("customer_id")
+    customer       User               @relation(fields: [customerId], references: [id])
+    customerName   String             @map("customer_name")
+    customerPhone  String             @map("customer_phone")
+    productName    String?            @map("product_name")
+    productId      String             @map("product_id")
+    product        Product            @relation(fields: [productId], references: [id])
+    vendor         String
+    loanId         String?            @unique @map("loan_id")
+    loan           Loan?              @relation(fields: [loanId], references: [id])
+    totalAmount    Int                @map("total_amount")
+    amountPaid     Int                @default(0) @map("amount_paid")
+    balance        Int                @map("balance")
+    status         OrderStatusEnum    @default(pending_payment) @map("status")
+    deliveryStatus DeliveryStatusEnum @default(pending) @map("delivery_status")
+    paymentPlan    PaymentPlanEnum?   @default(monthly) @map("payment_plan")
+    nextPaymentDue DateTime?          @map("next_payment_due")
+    notes          String?
+
+    transactions Transaction[]
+
+    createdAt     DateTime       @default(now()) @map("created_at")
+    updatedAt     DateTime       @updatedAt @map("updated_at")
+    deletedAt     DateTime?      @map("deleted_at")
+    notifications Notification[]
+
+    @@map("orders")
+}
+
+// Enums
+enum OrderStatusEnum {
+    pending_payment
+    payment_in_progress
+    fully_paid_pending_delivery
+    completed
+    cancelled
+}
+
+enum PaymentPlanEnum {
+    daily
+    weekly
+    monthly
+}
+
+enum DeliveryStatusEnum {
+    pending
+    delivered
+}

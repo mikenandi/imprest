@@ -1,0 +1,52 @@
+model Loan {
+    id               String         @id @default(uuid())
+    ref              String         @unique @map("ref")
+    customerId       String         @map("customer_id")
+    customer         User           @relation(fields: [customerId], references: [id])
+    lender           String
+    lenderId         String?        @map("lender_id")
+    Lender           Lender?        @relation(fields: [lenderId], references: [id])
+    loanAmount       Int            @map("loan_amount")
+    depositPaid      Int?           @map("deposit_paid")
+    remainingBalance Int?           @default(0) @map("remaining_balance")
+    interestRate     Float          @map("interest_rate")
+    durationMonths   Int            @default(6) @map("duration_months")
+    status           LoanStatusEnum @default(new)
+    applicationDate  DateTime       @map("application_date")
+    creditNotes      String?        @map("credit_notes")
+    regNumber        String?        @map("reg_number")
+
+    repayments   RepaymentEntry[]
+    transactions Transaction[]
+
+    createdAt DateTime  @default(now()) @map("created_at")
+    updatedAt DateTime  @updatedAt @map("updated_at")
+    deletedAt DateTime? @map("deleted_at")
+
+    order Order?
+
+    @@map("loans")
+}
+
+model RepaymentEntry {
+    id       String    @id @default(uuid())
+    loanId   String    @map("loan_id")
+    loan     Loan      @relation(fields: [loanId], references: [id], onDelete: Cascade)
+    dueDate  DateTime  @map("due_date")
+    amount   Int
+    paid     Boolean   @default(false)
+    paidDate DateTime? @map("paid_date")
+
+    createdAt DateTime  @default(now()) @map("created_at")
+    updatedAt DateTime  @updatedAt @map("updated_at")
+    deletedAt DateTime? @map("deleted_at")
+
+    @@map("repayment_entries")
+}
+
+enum LoanStatusEnum {
+    new
+    approved
+    rejected
+    completed
+}

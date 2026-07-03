@@ -1,0 +1,26 @@
+model Vendor {
+    id                  String            @id @default(uuid())
+    vendorId            String            @unique @map("vendor_id")
+    businessName        String            @map("business_name")
+    contactPerson       String            @map("contact_person")
+    phone               String
+    email               String            @unique
+    reconciliationEmail String            @map("reconciliation_email")
+    bankName            String            @map("bank_name")
+    accountNumber       String            @map("account_number")
+    accountName         String            @map("account_name")
+    businessAddress     String            @map("business_address")
+    status              AccountStatusEnum
+    regionId            String?           @map("region_id")
+    region              Region?           @relation(fields: [regionId], references: [id], onDelete: Cascade)
+    districtId          String?           @map("district_id")
+    district            District?         @relation(fields: [districtId], references: [id], onDelete: Cascade)
+
+    products Product[]
+
+    createdAt DateTime  @default(now()) @map("created_at")
+    updatedAt DateTime  @updatedAt @map("updated_at")
+    deletedAt DateTime? @map("deleted_at")
+
+    @@map("vendors")
+}

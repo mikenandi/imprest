@@ -1,0 +1,116 @@
+model NotificationToken {
+    id String @id @default(uuid())
+
+    userId String @map("user_id")
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    // Push token (FCM / Expo / APNs)
+    token      String
+    platform   NotificationPlatformEnum @default(ANDROID)
+    deviceId   String?                  @map("device_id")
+    deviceName String?                  @map("device_name")
+
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    @@unique([token])
+    @@index([userId])
+    @@map("app_notifications_tokens")
+}
+
+model Notification {
+    id String @id @default(uuid())
+
+    userId String @map("user_id")
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    title   String
+    message String
+
+    type          NotificationTypeEnum @default(other)
+    amount        Float?               @map("amount")
+    orderId       String?              @map("order_id")
+    order         Order?               @relation(fields: [orderId], references: [id])
+    transactionId String?              @map("transaction_id")
+    transaction   Transaction?         @relation(fields: [transactionId], references: [id])
+
+    isRead Boolean @default(false) @map("is_read")
+
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    @@index([userId])
+    @@index([type])
+    @@index([isRead])
+    @@map("app_notifications")
+}
+
+enum NotificationTypeEnum {
+    // Loan
+    loan_approved  @map("loan_approved")
+    loan_rejected  @map("loan_rejected")
+    loan_disbursed @map("loan_disbursed")
+    loan_completed @map("loan_completed")
+    loan_overdue   @map("loan_overdue")
+
+    // Payment
+    payment_successful @map("payment_successful")
+    payment_failed     @map("payment_failed")
+    payment_reminder   @map("payment_reminder")
+    payment_overdue    @map("payment_overdue")
+    payment_received   @map("payment_received")
+
+    // Order
+    order_placed     @map("order_placed")
+    order_confirmed  @map("order_confirmed")
+    order_processing @map("order_processing")
+    order_shipped    @map("order_shipped")
+    order_delivered  @map("order_delivered")
+    order_cancelled  @map("order_cancelled")
+
+    // Account
+    account_login            @map("account_login")
+    account_password_changed @map("account_password_changed")
+    account_suspended        @map("account_suspended")
+
+    // Security
+    security_new_device          @map("security_new_device")
+    security_suspicious_activity @map("security_suspicious_activity")
+    security_2fa_enabled         @map("security_2fa_enabled")
+
+    // Support
+    support_ticket_created  @map("support_ticket_created")
+    support_ticket_updated  @map("support_ticket_updated")
+    support_ticket_resolved @map("support_ticket_resolved")
+
+    // Promotional
+    promo_offer    @map("promo_offer")
+    promo_discount @map("promo_discount")
+    promo_cashback @map("promo_cashback")
+    promo_birthday @map("promo_birthday")
+
+    // System
+    system_maintenance @map("system_maintenance")
+    system_update      @map("system_update")
+    system_error       @map("system_error")
+
+    // KYC
+    kyc_submitted @map("kyc_submitted")
+    kyc_approved  @map("kyc_approved")
+    kyc_rejected  @map("kyc_rejected")
+    kyc_expired   @map("kyc_expired")
+
+    // General
+    welcome    @map("welcome")
+    onboarding @map("onboarding")
+    reminder   @map("reminder")
+    alert      @map("alert")
+    info       @map("info")
+    other      @map("other")
+}
+
+enum NotificationPlatformEnum {
+    ANDROID
+    IOS
+    WEB
+}
